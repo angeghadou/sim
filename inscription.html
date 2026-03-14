@@ -1,0 +1,142 @@
+<?php
+session_start();
+$msg = "";
+
+// Configuration BD
+$host = "localhost";
+$dbname = "unitalk";
+$username = "root";
+$password = "";
+
+try {
+    $pdo = new PDO(
+        "mysql:host=$host;dbname=$dbname;charset=utf8",
+        $username,
+        $password,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+} catch (PDOException $e) {
+    die("Erreur de connexion : " . $e->getMessage());
+}
+
+// Traitement du formulaire
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $nom =htmlspecialchars(trim($_POST['nom'] ?? ''));
+    $prenoms = htmlspecialchars(trim($_POST['prenoms'] ?? ''));
+    $matricule = htmlspecialchars(trim($_POST['matricule'] ?? ''));
+
+    // Vérifications
+    if (strlen($matricule) < 10) {
+        $msg = "Matricule trop court (minimum 10 caractères)";
+    }
+
+    if (empty($msg)) {
+        try {
+            // Hash du mot de passe
+            //$hashedPassword = password_hash($pword, PASSWORD_DEFAULT);
+
+            // Insertion
+            $insert = $pdo->prepare(
+                "INSERT INTO etudiants (nom, prenoms, matricule)
+                 VALUES (:nom, :prenoms, :matricule)"
+            );
+
+            $insert->execute([
+                ':nom' => $nom,
+                ':prenoms' => $prenoms,
+                ':matricule' => $matricule,
+            ]);
+
+              $nom = $_SESSION['nom'];
+              $prenoms = $_SESSION['prenoms'];
+            // Redirection après succès
+            header("location:pointage.php");
+            exit;
+
+        } catch (PDOException $e) {
+            $msg = "Erreur : " . $e->getMessage();
+        }
+    }
+}
+?>
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style_index.css">
+    <title>Inscription UniTalk</title>
+</head>
+<body>
+
+    <!--
+    <div class="logo">
+     <div class="logo_inter">
+      <i class="fas fa-crow"></i>
+    </div>
+   </div>
+    --> 
+
+    <section class="container" id="container">
+      <div class="box-big">
+        <div class="box-inter">
+          <div class="box-inter1">
+              <i class="fas fa-crow"></i>
+          </div>
+        </div>
+      </div>
+     
+<div class="title">
+      <p class="text" style="color:#F0F0F5; text-align: center;">Inscription </p>
+      <span class="span">Enregistrez vos informations pour le pointage</span>
+</div>
+
+   <div class="formulaire">
+    <form action="" method="post">
+
+      <div class="label">
+        <label for="">Nom</label>
+      <div class="nom">
+        <input type="text" name="nom" id="nom" placeholder="Entrez votre nom" required>
+      </div>
+      </div>
+
+       <div class="label">
+        <label for="">Prénoms</label>
+      <div class="nom">
+        <input type="text" name="prenoms" id="prenoms" placeholder="Entrez votre prénoms" required>
+      </div>
+       </div>
+
+        <div class="label">
+          <label for="">Matricule</label>
+      <div class="nom">
+        <input type="text" name="matricule" id="matricule" placeholder="Ex:24MA0810E">
+      </div>
+        </div>
+       
+       <div class="nom">
+        <input type="submit" value="S'inscrire" style="margin-top:20px;background-color:#00D4FF;color: #0A0A0F;font-weight: bolder;">
+      </div>
+
+    </form>
+   </div>
+    </section>
+     
+
+
+
+</body>
+</html>
